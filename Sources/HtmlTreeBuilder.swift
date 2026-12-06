@@ -1481,7 +1481,7 @@ class HtmlTreeBuilder: TreeBuilder {
             skip = false // can only skip increment from 4.
             let newEl: Element = try insertStartTag(entry!.nodeNameUTF8())
             // newEl.namespace(entry.namespace()) // todo: namespaces
-            newEl.getAttributes()?.addAll(incoming: entry!.getAttributes())
+            newEl.getAttributes()?.addAll(incoming: entry!.getAttributes()?.clone())
             
             // 10. replace entry with new entry
             formattingElements[pos] = newEl
