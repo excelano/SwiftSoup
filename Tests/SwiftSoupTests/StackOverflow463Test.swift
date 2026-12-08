@@ -288,6 +288,7 @@ final class StackOverflow463Test: XCTestCase {
                     // Reset construction bookkeeping to isolate the parent walk.
                     for node in [document, ancestor, boundary, leaf] {
                         node.sourceRangeDirty = false
+                        node.sourceAncestorsDirty = false
                     }
                     document.dirtySourceRoots.removeAll()
                     let builder = TreeBuilder()

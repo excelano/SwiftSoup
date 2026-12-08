@@ -247,7 +247,10 @@ public class XmlTreeBuilder: TreeBuilder {
     
     func parseFragment(_ inputFragment: [UInt8], _ baseUri: [UInt8], _ errors: ParseErrorList, _ settings: ParseSettings) throws -> Array<Node> {
         beginBulkAppend()
-        defer { endBulkAppend() }
+        defer {
+            endBulkAppend()
+            ParseActivity.end()
+        }
         initialiseParse(inputFragment, baseUri, errors, settings)
         try runParser()
         return doc.getChildNodes()

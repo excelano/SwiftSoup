@@ -46,6 +46,11 @@ open class Node: Equatable, Hashable {
     
     @usableFromInline
     internal var sourceRangeDirty: Bool = false
+
+    /// True once a mutation made after parsing has marked this node and every ancestor above it dirty,
+    /// so later mutations beneath it need not walk the chain again.
+    @usableFromInline
+    internal var sourceAncestorsDirty: Bool = false
     
     @usableFromInline
     internal var sourceBuffer: SourceBuffer? = nil
@@ -579,6 +584,10 @@ open class Node: Equatable, Hashable {
                 if force || current.treeBuilder?.isBulkBuilding == true {
                     return
                 }
+                if current.sourceAncestorsDirty {
+                    markSourceAncestorsDirty(upTo: current)
+                    return
+                }
                 node = current.parentNode
                 continue
             }
@@ -592,6 +601,21 @@ open class Node: Equatable, Hashable {
             }
             node = current.parentNode
         }
+        if !force {
+            markSourceAncestorsDirty(upTo: nil)
+        }
+    }
+
+    /// Records that the walk from this node reached `stop`, or the root when `stop`
+    /// is nil, marking everything on the way dirty.
+    @inline(__always)
+    private func markSourceAncestorsDirty(upTo stop: Node?) {
+        guard !ParseActivity.isActive else { return }
+        var node: Node? = self
+        while let current = node, current !== stop {
+            current.sourceAncestorsDirty = true
+            node = current.parentNode
+        }
     }
 
     @inline(__always)
@@ -600,6 +624,7 @@ open class Node: Equatable, Hashable {
         sourceRange = range
         sourceRangeIsComplete = complete
         sourceRangeDirty = false
+        sourceAncestorsDirty = false
     }
 
     @inline(__always)
@@ -610,6 +635,7 @@ open class Node: Equatable, Hashable {
         sourceRange = range
         sourceRangeIsComplete = true
         sourceRangeDirty = false
+        sourceAncestorsDirty = false
     }
 
     @inline(__always)

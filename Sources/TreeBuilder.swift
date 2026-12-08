@@ -54,6 +54,7 @@ public class TreeBuilder {
     
     public func initialiseParse(_ input: [UInt8], _ baseUri: [UInt8], _ errors: ParseErrorList, _ settings: ParseSettings) {
         doc = Document(baseUri)
+        ParseActivity.begin()
         doc.fragmentParseSettings = settings
         tracksSourceRanges = settings.tracksSourceRanges()
         if tracksSourceRanges {
@@ -82,6 +83,7 @@ public class TreeBuilder {
 
     public func initialiseParse(_ input: UnsafeBufferPointer<UInt8>, owner: AnyObject?, _ baseUri: [UInt8], _ errors: ParseErrorList, _ settings: ParseSettings) {
         doc = Document(baseUri)
+        ParseActivity.begin()
         doc.fragmentParseSettings = settings
         tracksSourceRanges = settings.tracksSourceRanges()
         if tracksSourceRanges {
@@ -114,6 +116,7 @@ public class TreeBuilder {
         beginBulkAppend()
         defer {
             endBulkAppend()
+            ParseActivity.end()
             pendingAttributeElements.removeAll(keepingCapacity: true)
         }
         
@@ -136,6 +139,7 @@ public class TreeBuilder {
         beginBulkAppend()
         defer {
             endBulkAppend()
+            ParseActivity.end()
             pendingAttributeElements.removeAll(keepingCapacity: true)
         }
 

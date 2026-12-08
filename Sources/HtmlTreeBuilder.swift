@@ -138,6 +138,7 @@ class HtmlTreeBuilder: TreeBuilder {
         _state = HtmlTreeBuilderState.Initial
         initialiseParse(inputFragment, baseUri, errors, settings)
         defer {
+            ParseActivity.end()
             constructingFragment = false
             stackTrackingDirty = true
             pendingFragmentFormAssociations.removeAll(keepingCapacity: true)
